@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For Altair ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Caveat:wght@500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink:      #ffd6e8;
+    --pink-deep: #ff9ec4;
+    --cream:     #fff6ef;
+    --blue:      #cfe6ff;
+    --lav:       #e3d4ff;
+    --lav-deep:  #b89cff;
+    --text:      #6b5876;
+    --text-soft: #9a8aa6;
+    --white:     #fffdfb;
+    --shadow:    rgba(184, 156, 200, 0.28);
+    --display:   'Fredoka', sans-serif;
+    --hand:      'Caveat', cursive;
+    --body:      'Quicksand', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+
+  body {
+    font-family: var(--body);
+    color: var(--text);
+    background: linear-gradient(160deg, #fff0f6 0%, #f3e9ff 45%, #e6f1ff 100%);
+    background-size: 200% 200%;
+    animation: bgshift 18s ease-in-out infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  @keyframes bgshift {
+    0%, 100% { background-position: 0% 0%; }
+    50%      { background-position: 100% 100%; }
+  }
+
+  #sky { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+
+  /* soft drifting color blobs (very low opacity, blurred, stay behind text) */
+  .blob {
+    position: absolute; border-radius: 50%;
+    filter: blur(48px); opacity: .5;
+    animation: drift ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from { transform: translate(0,0) scale(1); }
+    to   { transform: translate(var(--dx), var(--dy)) scale(1.15); }
+  }
+
+  /* tiny twinkling dots — fixed in place, only fade, never cross the reading area */
+  .twinkle {
+    position: absolute; border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 6px rgba(255,255,255,.9);
+    animation: twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: .15; transform: scale(.7); }
+    50%      { opacity: .9;  transform: scale(1.2); }
+  }
+
+  /* faint grain/vignette for cozy depth */
+  #sky::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 35%, transparent 55%, rgba(184,156,200,.12) 100%);
+  }
+
+  #app {
+    position: relative; z-index: 2;
+    width: 100%; max-width: 430px;
+    height: 100dvh; max-height: 880px;
+    padding: 28px 22px 40px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; overflow: hidden;
+  }
+
+  .screen {
+    position: absolute; inset: 0;
+    padding: 34px 26px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; gap: 16px;
+    opacity: 0; transform: translateY(18px) scale(.98);
+    pointer-events: none;
+    transition: opacity .6s ease, transform .6s ease;
+    overflow-y: auto;
+  }
+  .screen.active { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+  .screen::-webkit-scrollbar { display: none; }
+
+  h1 {
+    font-family: var(--display); font-weight: 700;
+    font-size: clamp(1.7rem, 7vw, 2.3rem); line-height: 1.15;
+    color: #7d5e8f; letter-spacing: -0.5px;
+  }
+  .big {
+    font-family: var(--display); font-weight: 600;
+    font-size: clamp(1.3rem, 5.3vw, 1.65rem); color: #8a5fb0;
+  }
+  p.line {
+    font-size: 1.05rem; line-height: 1.55; color: var(--text);
+    max-width: 330px; opacity: 0; transform: translateY(12px);
+    animation: revealLine .65s ease forwards;
+  }
+  p.line.soft { color: var(--text-soft); }
+  .hand { font-family: var(--hand); font-size: 1.5rem; color: var(--pink-deep); }
+  @keyframes revealLine { to { opacity: 1; transform: translateY(0); } }
+
+  .btn {
+    font-family: var(--display); font-weight: 600; font-size: 1.05rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--pink-deep), var(--lav-deep));
+    border: none; border-radius: 30px; padding: 15px 34px;
+    cursor: pointer; box-shadow: 0 8px 22px var(--shadow);
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    opacity: 0; animation: revealLine .6s ease forwards; animation-delay: .2s;
+  }
+  .btn:active { transform: scale(.94); }
+  .btn:hover  { filter: brightness(1.05); box-shadow: 0 12px 28px var(--shadow); transform: translateY(-2px); }
+  .btn.ghost {
+    background: var(--white); color: var(--pink-deep);
+    border: 2px solid var(--pink); box-shadow: 0 6px 16px rgba(255,158,196,0.2);
+  }
+
+  .choices {
+    display: flex; flex-direction: column; gap: 12px;
+    width: 100%; max-width: 300px; margin-top: 4px;
+  }
+  .choices .btn {
+    width: 100%; background: var(--white); color: #8a5fb0;
+    border: 2px solid var(--lav); box-shadow: 0 5px 14px rgba(184,156,200,0.18);
+    font-weight: 600;
+  }
+  .choices .btn:hover { border-color: var(--lav-deep); background: #fdf7ff; }
+
+  #typed {
+    font-family: var(--display); font-weight: 500;
+    font-size: clamp(1.2rem, 5.3vw, 1.55rem); color: #7d5e8f;
+    min-height: 4.5em; max-width: 340px; line-height: 1.5;
+  }
+  .cursor { display: inline-block; width: 2px; height: 1.05em; background: var(--pink-deep);
+    vertical-align: text-bottom; animation: blink .9s steps(1) infinite; margin-left: 2px; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .emoji-hero {
+    font-size: 3.4rem; animation: bob 2.4s ease-in-out infinite;
+    filter: drop-shadow(0 6px 10px rgba(255,158,196,0.35));
+  }
+  @keyframes bob { 0%,100%{ transform: translateY(0) rotate(-3deg);} 50%{ transform: translateY(-12px) rotate(3deg);} }
+
+  #toast {
+    position: fixed; z-index: 50; top: 50%; left: 50%;
+    transform: translate(-50%,-50%) scale(.8);
+    background: var(--white); color: #7d5e8f;
+    font-family: var(--display); font-weight: 600; font-size: 1.12rem;
+    padding: 20px 30px; border-radius: 24px;
+    box-shadow: 0 14px 40px var(--shadow); border: 2px solid var(--pink);
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s ease, transform .3s cubic-bezier(.34,1.56,.64,1);
+    text-align: center; max-width: 82%;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  #toast.angry { border-color: var(--lav-deep); color: #8a5fb0; }
+
+  /* password input */
+  .pw-input {
+    font-family: var(--display); font-size: 1.15rem; text-align: center;
+    color: #7d5e8f; background: var(--white);
+    border: 2px solid var(--lav); border-radius: 22px;
+    padding: 14px 20px; width: 100%; max-width: 280px; outline: none;
+    box-shadow: 0 5px 14px rgba(184,156,200,0.18);
+    transition: border-color .2s ease;
+  }
+  .pw-input:focus { border-color: var(--lav-deep); }
+  .pw-input::placeholder { color: #c4b6d0; }
+  .shake { animation: shake .4s; }
+  @keyframes shake {
+    0%,100%{ transform: translateX(0);} 20%,60%{ transform: translateX(-8px);} 40%,80%{ transform: translateX(8px);}
+  }
+
+  .response-card {
+    background: var(--white); border-radius: 24px; padding: 24px 22px;
+    box-shadow: 0 10px 30px var(--shadow); border: 2px solid var(--pink);
+    max-width: 330px; display: flex; flex-direction: column; gap: 10px;
+    animation: pop .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes pop { from { transform: scale(.8); opacity: 0;} to { transform: scale(1); opacity: 1;} }
+
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+  .conf { position: absolute; width: 10px; height: 14px; top: -20px; border-radius: 2px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: .2; } }
+
+  .hint { font-size: .82rem; color: var(--text-soft); margin-top: 2px; }
+  .lock { font-size: 2.6rem; filter: grayscale(.1); }
+</style>
+</head>
+<body>
+
+<div id="sky"></div>
+<div id="confetti"></div>
+<div id="toast"></div>
+
+<div id="app"></div>
+
+<script>
+/* ============================================================
+   CUSTOMIZE  ↓  (nickname answers, gift hint, etc.)
+   ============================================================ */
+const CONFIG = {
+  acceptedAnswers: ["tairal", "tair al", "tairal "],  // checked lowercase + trimmed
+  maxTries: 2,
+};
+/* ============================================================ */
+
+const app = document.getElementById('app');
+
+/* calm background: soft drifting blobs + edge twinkles (kept away from center text) */
+(function(){
+  const sky = document.getElementById('sky');
+
+  // big blurred color blobs near the corners
+  const blobs = [
+    { c:'#ffd6e8', s:280, top:'-8%',  left:'-12%', dx:'40px',  dy:'30px'  },
+    { c:'#e3d4ff', s:300, top:'55%',  left:'62%',  dx:'-50px', dy:'-30px' },
+    { c:'#cfe6ff', s:240, top:'68%',  left:'-15%', dx:'30px',  dy:'-40px' },
+    { c:'#ffe9f2', s:220, top:'-6%',  left:'58%',  dx:'-30px', dy:'40px'  },
+  ];
+  blobs.forEach((b,i)=>{
+    const el = document.createElement('div');
+    el.className = 'blob';
+    el.style.width = el.style.height = b.s+'px';
+    el.style.background = b.c;
+    el.style.top = b.top; el.style.left = b.left;
+    el.style.setProperty('--dx', b.dx);
+    el.style.setProperty('--dy', b.dy);
+    el.style.animationDuration = (12 + i*3) + 's';
+    sky.appendChild(el);
+  });
+
+  // tiny twinkles, biased toward the edges so they don't sit on the text
+  for (let i=0;i<26;i++){
+    const t = document.createElement('div');
+    t.className = 'twinkle';
+    const sz = 2 + Math.random()*2.5;
+    t.style.width = t.style.height = sz+'px';
+    // push toward edges: pick a side band
+    let x = Math.random();
+    if (x > 0.28 && x < 0.72) x = x < 0.5 ? x - 0.28 : x + 0.28;
+    t.style.left = (x*100)+'vw';
+    t.style.top  = (Math.random()*100)+'vh';
+    t.style.animationDuration = (2.5 + Math.random()*3)+'s';
+    t.style.animationDelay = (-Math.random()*5)+'s';
+    sky.appendChild(t);
+  }
+})();
+
+function toast(msg, dur=1400, angry=false){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.toggle('angry', angry);
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=> t.classList.remove('show'), dur);
+}
+
+function staggerDelays(c){
+  const kids = c.querySelectorAll('.line, .btn, .choices, .response-card, .big, .pw-input, .hint');
+  let d = 0.15;
+  kids.forEach(k=>{ if(!k.style.animationDelay) k.style.animationDelay = d.toFixed(2)+'s'; d += 0.5; });
+}
+
+let current = null;
+function show(html){
+  const scr = document.createElement('div');
+  scr.className = 'screen';
+  scr.innerHTML = html;
+  app.appendChild(scr);
+  staggerDelays(scr);
+  if (current){ const old = current; old.classList.remove('active'); setTimeout(()=> old.remove(), 650); }
+  requestAnimationFrame(()=> requestAnimationFrame(()=> scr.classList.add('active')));
+  current = scr;
+  scr.scrollTop = 0;
+}
+
+function confettiBurst(){
+  const box = document.getElementById('confetti');
+  const colors = ['#ff9ec4','#b89cff','#cfe6ff','#ffd6e8','#ffe9a8','#c4f0d4'];
+  for (let i=0;i<90;i++){
+    const c = document.createElement('div');
+    c.className='conf';
+    c.style.left = Math.random()*100+'vw';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration = (2.5+Math.random()*2.5)+'s';
+    c.style.animationDelay = (Math.random()*0.6)+'s';
+    c.style.width = (6+Math.random()*8)+'px';
+    c.style.height = (10+Math.random()*10)+'px';
+    box.appendChild(c);
+    setTimeout(()=> c.remove(), 5500);
+  }
+}
+
+/* ====== SCREEN 1 — Loading / typing ====== */
+function screen1(){
+  show(`
+    <div class="emoji-hero">🎁</div>
+    <div id="typed"></div>
+    <button class="btn" id="s1btn" style="opacity:0; visibility:hidden;">Tap to Continue</button>
+  `);
+  const lines = [
+    "Someone made something for you...",
+    "But only one special naughty girl can open it ✨"
+  ];
+  const el = document.getElementById('typed');
+  let li=0, ci=0, out="";
+  function type(){
+    if (li>=lines.length){
+      const b=document.getElementById('s1btn');
+      b.style.visibility='visible';
+      b.style.animation='revealLine .6s ease forwards';
+      b.onclick=screen2;
+      return;
+    }
+    if (ci<lines[li].length){
+      out+=lines[li][ci++];
+      el.innerHTML=out+'<span class="cursor"></span>';
+      setTimeout(type,45);
+    } else { out+="<br><br>"; li++; ci=0; setTimeout(type,650); }
+  }
+  type();
+}
+
+/* ====== SCREEN 2 — Password tease ====== */
+let pwTries = 0;
+function screen2(){
+  pwTries = 0;
+  renderPassword();
+}
+function renderPassword(){
+  show(`
+    <div class="lock">🔒</div>
+    <p class="line big">Before entering...</p>
+    <p class="line soft">Answer this question to unlock 😌</p>
+    <h1 class="line" style="margin:6px 0; font-size:clamp(1.4rem,6vw,1.9rem);">What's the nickname I love calling you?</h1>
+    <input class="pw-input" id="pw" type="text" placeholder="type it here..." autocomplete="off" autocapitalize="off">
+    <button class="btn" id="pwBtn">Unlock 🔓</button>
+    <p class="hint">Self-awareness question btw.</p>
+  `);
+  const input = document.getElementById('pw');
+  const btn = document.getElementById('pwBtn');
+  function attempt(){
+    const val = input.value.trim().toLowerCase();
+    if (CONFIG.acceptedAnswers.includes(val)){
+      toast("Correct answer detected ✅", 1300);
+      setTimeout(screen3, 1350);
+      return;
+    }
+    pwTries++;
+    input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
+    if (pwTries >= CONFIG.maxTries){
+      toast("If it's THAT difficult then maybe you don't deserve to see this anymore 😡", 2600, true);
+      input.value = "";
+    } else {
+      toast("Try again 😠", 1300, true);
+    }
+  }
+  btn.onclick = attempt;
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') attempt(); });
+  setTimeout(()=> input.focus(), 700);
+}
+
+/* ====== SCREEN 3 — Mood check ====== */
+function screen3(){
+  show(`
+    <div class="emoji-hero" style="font-size:2.8rem;">🌷</div>
+    <p class="line big">What's your mood today?</p>
+    <div class="choices">
+      <button class="btn" data-k="cute">Cute and peaceful 🌸</button>
+      <button class="btn" data-k="sleepy">Sleepy but surviving 😪</button>
+      <button class="btn" data-k="unstable">Tiny bit emotionally unstable 🤏</button>
+    </div>
+  `);
+  const res = {
+    cute:     "Still cute. As expected honestly 😌",
+    sleepy:   "Understandable. You always look like you need a 14-hour nap anyway.",
+    unstable: "That's basically your natural state at this point 😂",
+  };
+  current.querySelectorAll('.btn').forEach(b=>{
+    b.onclick = ()=>{
+      show(`
+        <div class="response-card">
+          <p class="big">${res[b.dataset.k]}</p>
+          <p class="line" style="animation-delay:.5s;">But no matter what mood you're in…<br>You still look kind of weak and old, like you don't really have much energy 🤍</p>
+        </div>
+        <button class="btn" onclick="screen4()">Next</button>
+      `);
+    };
+  });
+}
+
+/* ====== SCREEN 4 — Career choice ====== */
+function screen4(){
+  show(`
+    <div class="emoji-hero" style="font-size:2.6rem;">👩🏻‍💻</div>
+    <p class="line big">Okay serious question now</p>
+    <p class="line soft">What role do you wanna do next?</p>
+    <div class="choices">
+      <button class="btn">SAP Consultant</button>
+      <button class="btn">BA / SA</button>
+      <button class="btn">DA / Power BI Intelligence</button>
+    </div>
+  `);
+  current.querySelectorAll('.btn').forEach(b=>{
+    b.onclick = ()=>{
+      show(`
+        <div class="response-card">
+          <p class="big">You're talented enough to do all of them honestly.</p>
+          <p class="line" style="animation-delay:.5s;">Have a little more confidence in yourself 😤</p>
+        </div>
+        <button class="btn" onclick="screen5()">Next</button>
+      `);
+    };
+  });
+}
+
+/* ====== SCREEN 5 — Present question ====== */
+function screen5(){
+  show(`
+    <div class="emoji-hero">🎁</div>
+    <p class="line big">Do you like my present?</p>
+    <div class="choices">
+      <button class="btn">Don't like it</button>
+      <button class="btn">Like it</button>
+      <button class="btn">Like it a lottt</button>
+      <button class="btn">You're the cutesttt</button>
+    </div>
+  `);
+  current.querySelectorAll('.btn').forEach(b=>{
+    b.onclick = ()=> presentResponse();
+  });
+}
+function presentResponse(){
+  show(`
+    <p class="line big">Too bad. You have to like it or I'll be mad 😠</p>
+    <p class="line soft hand" style="font-size:1.6rem;">Just kidding 😌</p>
+    <p class="line">I really hope you like the gift though.</p>
+    <p class="line">I honestly had no idea what to buy for you…</p>
+    <p class="line">And I realized I've never really seen you wear this kind of hat before.</p>
+    <p class="line">So maybe it's time for you to try something new ✨</p>
+    <p class="line big" style="animation-delay:3.4s;">I think it'd look really good on you honestly.</p>
+    <button class="btn" onclick="screen6()" style="animation-delay:3.9s;">Continue</button>
+  `);
+}
+
+/* ====== SCREEN 6 — Birthday wish ====== */
+function screen6(){
+  show(`
+    <div class="emoji-hero" style="font-size:2.6rem;">🎂</div>
+    <p class="line big">A message for the birthday girl</p>
+    <p class="line" style="animation-delay:.5s;">Happy Birthday, Altair's Day ✨</p>
+    <p class="line" style="animation-delay:1.0s;">I hope this year becomes a really happy year for you.</p>
+    <p class="line" style="animation-delay:1.5s;">I hope everything you wish for slowly comes true one by one.</p>
+    <p class="line soft" style="animation-delay:2.0s;">Please stay healthy too 😠</p>
+    <p class="line soft" style="animation-delay:2.5s;">Seriously. Stop getting sick so often already.</p>
+    <p class="line" style="animation-delay:3.0s;">I hope you get a job that truly fits you.</p>
+    <p class="line" style="animation-delay:3.5s;">Good salary, good work-life balance, lots of holidays…</p>
+    <p class="line" style="animation-delay:4.0s;">And enough free time to actually enjoy your life and travel around sometimes.</p>
+    <p class="line soft" style="animation-delay:4.5s;">And lastly…</p>
+    <p class="line" style="animation-delay:5.0s;">I hope you meet a love that's gentle, healthy, and truly understands you.</p>
+    <p class="line" style="animation-delay:5.5s;">Someone you can be yourself around without feeling tired.</p>
+    <p class="line soft" style="animation-delay:6.0s;">And please…</p>
+    <p class="line big" style="animation-delay:6.5s;">No more crying over terrible men ever again 🤏</p>
+    <button class="btn" onclick="screen7()" style="animation-delay:7.1s;">One last thing</button>
+  `);
+}
+
+/* ====== SCREEN 7 — Final ending ====== */
+function screen7(){
+  confettiBurst();
+  show(`
+    <div class="emoji-hero" style="font-size:2.8rem;">🌙</div>
+    <p class="line">I really hope that from now on…</p>
+    <p class="line" style="animation-delay:1.0s;">Your life will be filled with good things, fun memories, and moments that make you smile a lot.</p>
+    <p class="line soft" style="animation-delay:1.8s;">Whether I'm part of those moments or not…</p>
+    <p class="line" style="animation-delay:2.5s;">I'll always be cheering for you from somewhere 🤍</p>
+    <p class="line soft" style="animation-delay:3.2s;">So…</p>
+    <p class="line big" style="animation-delay:3.8s;">Please keep being happy, okay?</p>
+    <p class="line soft hand" style="font-size:1.55rem; animation-delay:4.6s;">And don't forget to miss me sometimes too 😌</p>
+    <button class="btn ghost" onclick="screen1()" style="animation-delay:5.3s;">Replay from the start</button>
+  `);
+}
+
+/* start */
+screen1();
+</script>
+</body>
+</html>
